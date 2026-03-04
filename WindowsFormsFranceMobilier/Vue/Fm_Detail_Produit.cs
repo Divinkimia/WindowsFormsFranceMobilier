@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -42,6 +42,12 @@ namespace WindowsFormsFranceMobilier
         public Fm_Detail_Produit(int idProduit)
         {
             InitializeComponent();
+
+            // Profil vendeur : pas de création / modification de produit
+            if (Program.employe != null && Program.employe.GetFonction() == "fm_ve")
+            {
+                btEnregistrer.Enabled = false;
+            }
 
             if (idProduit == 0) //Création d'un nouveau produit
             {

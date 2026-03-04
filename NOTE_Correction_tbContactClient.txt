@@ -1,0 +1,39 @@
+================================================================================
+Point 6 - Correction du bug tb_ContactClient (fm_detail_vente)
+================================================================================
+
+CAUSE DU PROBLÈME
+-----------------
+Dans la classe Modele_Client, les méthodes GetClient et GetListe contiennent des
+erreurs lors de la lecture des colonnes client en base de données :
+
+1) GetClient(int idClient) - ligne 179 :
+   - indiceTelPortable est initialisé avec GetOrdinal("cli_email") au lieu de
+     GetOrdinal("cli_telPortable").
+   - Conséquence : la variable telPortable reçoit la valeur de l’e-mail, et la
+     colonne cli_telPortable n’est jamais lue.
+   - D’où : le numéro de téléphone portable n’apparaît jamais, et l’e-mail
+     apparaît à la place du portable (donc semble apparaître deux fois dans la
+     zone "téléphone / portable / e-mail").
+
+2) GetListe(string unNom, string unNumClient) - lignes 110-119 :
+   - Lors de la lecture des champs optionnels, les variables sont mal affectées :
+     * pour le portable : on affecte à telFixe au lieu de telPortable ;
+     * pour l’e-mail : on affecte à telFixe au lieu de email.
+   - Conséquence : dans la liste des clients, téléphone portable et e-mail sont
+     incorrects ; le même type d’anomalie peut se retrouver partout où GetListe
+     est utilisée pour afficher des contacts.
+
+SOLUTION MISE EN ŒUVRE
+----------------------
+- GetClient : corriger l’ordinal du téléphone portable en utilisant
+  GetOrdinal("cli_telPortable") pour indiceTelPortable (et non "cli_email").
+- GetListe : affecter correctement les valeurs lues :
+  * telPortable = reader.GetString(indiceTelPortable) quand la colonne n’est
+    pas nulle ;
+  * email = reader.GetString(indiceMail) quand la colonne n’est pas nulle.
+
+Après ces corrections, la zone tb_ContactClient affiche correctement :
+  téléphone fixe / téléphone portable / e-mail, sans doublon d’e-mail.
+
+================================================================================

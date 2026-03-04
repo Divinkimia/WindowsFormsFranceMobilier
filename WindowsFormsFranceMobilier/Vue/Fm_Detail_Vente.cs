@@ -459,5 +459,10 @@ namespace WindowsFormsFranceMobilier
                 Close();
             }
         }
+
+        private void tbContactClient_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

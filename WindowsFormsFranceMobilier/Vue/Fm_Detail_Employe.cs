@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -154,7 +154,11 @@ namespace WindowsFormsFranceMobilier
             try
             {             
                 tbIdEmploye.Visible = false;
-                tbLoginEmploye.Visible = false;
+                // Login saisi par le responsable lors de la création
+                tbLoginEmploye.Visible = true;
+                lblLoginEmploye.Visible = true;
+                tbLoginEmploye.Enabled = true;
+                tbLoginEmploye.Clear();
 
                 tbMdpEmploye.Visible = true; //On affiche le textbox de saisie du mot de passe 
                 tbMdpEmploye.PasswordChar = '*'; // Utilisation de l'astérisque comme caractère affiché lors de la saisie du mot de passe
@@ -276,6 +280,17 @@ namespace WindowsFormsFranceMobilier
             }
 
 
+            if (nouvelEmploye && (string.IsNullOrEmpty(tbLoginEmploye.Text.Trim())))
+            {
+                errorMsg = "Le login est obligatoire";
+                this.errorProviderDetailEmploye.SetError(tbLoginEmploye, errorMsg);
+                validated = false;
+            }
+            else if (nouvelEmploye)
+            {
+                this.errorProviderDetailEmploye.SetError(tbLoginEmploye, string.Empty);
+            }
+
             if (tbMdpEmploye.Visible == true) //On gère la saisie du mot de passe et de la confirmation
             {
 
@@ -339,7 +354,7 @@ namespace WindowsFormsFranceMobilier
 
                     nomPrenom = tbNomEmploye.Text + " " + tbPrenomEmploye.Text;
 
-                    modeleEmploye.InsertEmploye(tbMdpEmploye.Text, tbNomEmploye.Text, tbPrenomEmploye.Text, nomPrenom, tbMailEmploye.Text, tbTelEmploye.Text, magasin, fonction);
+                    modeleEmploye.InsertEmploye(tbLoginEmploye.Text.Trim(), tbMdpEmploye.Text, tbNomEmploye.Text, tbPrenomEmploye.Text, nomPrenom, tbMailEmploye.Text, tbTelEmploye.Text, magasin, fonction);
 
                 }
                 else //Modification d'un employé existant

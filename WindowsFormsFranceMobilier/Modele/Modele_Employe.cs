@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
@@ -201,7 +201,7 @@ namespace WindowsFormsFranceMobilier
         /// <param name="telEmploye">Téléphone</param>
         /// <param name="magasinEmploye">Code du magasin</param>
         /// <param name="fonctionEmploye">Fonction de l’employé</param>
-        public void InsertEmploye(string passwordEmploye, string nomEmploye, string prenomEmploye, string nomPrenomEmploye, string emailEmploye, string telEmploye, string magasinEmploye, string fonctionEmploye)
+        public void InsertEmploye(string loginEmploye, string passwordEmploye, string nomEmploye, string prenomEmploye, string nomPrenomEmploye, string emailEmploye, string telEmploye, string magasinEmploye, string fonctionEmploye)
         {
 
             SqlConnection connection = Program.maConnexion;
@@ -210,43 +210,15 @@ namespace WindowsFormsFranceMobilier
 
             try
             {
-               
                 SqlCommand command = new SqlCommand();
                 command.Connection = Program.maConnexion;
                 command.Transaction = transaction;
-
-                string sqlMaxIdEmlploye = "SELECT MAX(emp_id) FROM employe;";
-                command.CommandText = sqlMaxIdEmlploye;
-
-                int maxIdEmploye = 0;
-
-                //DbDataReader reader = command.ExecuteReader();
-                reader = command.ExecuteReader();
-                if (reader.HasRows)
-                {
-                    while (reader.Read())
-                    {
-                        maxIdEmploye = reader.GetInt32(0);
-                    }
-                }
-                reader.Close();
-                maxIdEmploye++;
-
 
                 string sql = $"INSERT INTO Employe(emp_login, emp_password, emp_nom, emp_prenom, emp_nomPrenom, emp_email, emp_tel, emp_magasin, emp_fonction) VALUES (@loginEmploye, @passwordEmploye, @nomEmploye, @prenomEmploye, @nomPrenomEmploye, @emailEmploye, @telEmploye, @magasinEmploye, @fonctionEmploye);";
                 command.CommandText = sql;
 
                 SqlParameter parm1 = new SqlParameter("@loginEmploye", SqlDbType.NVarChar, 25);
-                string login;
-                if (magasinEmploye == "0") //Direction sans affectation d'un magasin
-                {
-                    login = fonctionEmploye + maxIdEmploye;
-                }
-                else
-                {
-                    login = login = "fm_" + magasinEmploye + fonctionEmploye.Substring(2,3) + maxIdEmploye;
-                }
-                parm1.Value = login;  
+                parm1.Value = loginEmploye.Trim();
                 command.Parameters.Add(parm1);
 
                 SqlParameter parm2 = new SqlParameter("@passwordEmploye", SqlDbType.NVarChar, 255);
@@ -308,22 +280,23 @@ namespace WindowsFormsFranceMobilier
 
                 MessageBox.Show("Données enregistrées.", "Enregistrement", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (SqlException sqlEx)
+            {
+                if (sqlEx.Number == 2627 || sqlEx.Number == 2601)
+                    MessageBox.Show("Ce login existe déjà. Veuillez en choisir un autre.", "Login en doublon", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                else
+                    MessageBox.Show("Erreur base de données : " + sqlEx.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                try { transaction.Rollback(); } catch { }
+            }
             catch (Exception exception)
             {
                 MessageBox.Show("Erreur. Type : " + exception.GetType() + "\n" + exception.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                try
-                {
-                    transaction.Rollback();
-                }
-                catch
-                {
-                    MessageBox.Show("Erreur lors du ROLLBACK. Type : " + exception.GetType() + "\n" + exception.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                try { transaction.Rollback(); } catch { }
             }
             finally
             {
-                reader.Close();
+                if (reader != null)
+                    reader.Close();
             }        
         }
 

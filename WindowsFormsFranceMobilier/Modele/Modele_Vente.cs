@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
@@ -603,6 +603,39 @@ namespace WindowsFormsFranceMobilier
                 MessageBox.Show("Erreur d'accès à la base de données.\n" + exception.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }      
             return numFacture;
+        }
+
+        /// <summary>
+        /// Annule une vente non facturée en appelant la procédure stockée annulerVente.
+        /// </summary>
+        /// <param name="idVente">Identifiant de la vente à annuler.</param>
+        /// <returns>True si l'annulation a réussi, false sinon.</returns>
+        public bool AnnulerVente(int idVente)
+        {
+            try
+            {
+                SqlCommand command = new SqlCommand();
+                command.Connection = Program.maConnexion;
+                command.CommandType = CommandType.StoredProcedure;
+                command.CommandText = "annulerVente";
+
+                SqlParameter parm = new SqlParameter("@id_ven", SqlDbType.Int);
+                parm.Value = idVente;
+                command.Parameters.Add(parm);
+
+                command.ExecuteNonQuery();
+                return true;
+            }
+            catch (SqlException sqlEx)
+            {
+                MessageBox.Show("Erreur : " + sqlEx.Message, "Annulation vente", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show("Erreur d'accès à la base de données.\n" + exception.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
     }
 }

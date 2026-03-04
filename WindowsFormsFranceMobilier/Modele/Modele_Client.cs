@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -110,13 +110,13 @@ namespace WindowsFormsFranceMobilier
                         string telPortable = "";
                         if (!reader.IsDBNull(indiceTelPortable))
                         {
-                            telFixe = reader.GetString(indiceTelPortable);
+                            telPortable = reader.GetString(indiceTelPortable);
                         }
 
                         string email = "";
                         if (!reader.IsDBNull(indiceMail))
                         {
-                            telFixe = reader.GetString(indiceMail);
+                            email = reader.GetString(indiceMail);
                         }
 
                         Client unClient = new Client(reader.GetInt32(indiceId), reader.GetString(indiceNom), reader.GetString(indicePrenom), email, reader.GetString(indiceAdresse1), adresse2,  reader.GetString(indiceCpVille), telFixe, telPortable);
@@ -175,7 +175,7 @@ namespace WindowsFormsFranceMobilier
                         int indiceAdresse2 = reader.GetOrdinal("cli_adr2");
                         int indiceCpVille = reader.GetOrdinal("cli_cpVille");
                         int indiceTelFixe = reader.GetOrdinal("cli_telFixe");
-                        int indiceTelPortable = reader.GetOrdinal("cli_email");
+                        int indiceTelPortable = reader.GetOrdinal("cli_telPortable");
                         int indiceMail = reader.GetOrdinal("cli_email");
 
                         string adresse2 = "";

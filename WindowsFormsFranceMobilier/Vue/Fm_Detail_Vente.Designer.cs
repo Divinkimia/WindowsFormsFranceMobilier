@@ -159,6 +159,7 @@ namespace WindowsFormsFranceMobilier
             this.tbContactClient.ReadOnly = true;
             this.tbContactClient.Size = new System.Drawing.Size(487, 22);
             this.tbContactClient.TabIndex = 9;
+            this.tbContactClient.TextChanged += new System.EventHandler(this.tbContactClient_TextChanged);
             // 
             // lblContact
             // 

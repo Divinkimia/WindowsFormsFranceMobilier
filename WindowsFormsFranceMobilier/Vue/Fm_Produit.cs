@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -35,6 +35,12 @@ namespace WindowsFormsFranceMobilier
             cbCategorie.SelectedIndex = 0; //On se replace sur la 1ère ligne de la liste des marques
             AfficherListeGammes();
             cbGamme.SelectedIndex = 0; //On se replace sur la 1ère ligne de la liste des gammes
+
+            // Profil vendeur : pas de création de produit
+            if (Program.employe != null && Program.employe.GetFonction() == "fm_ve")
+            {
+                btNouveauProduit.Enabled = false;
+            }
         }
 
         /// <summary>
